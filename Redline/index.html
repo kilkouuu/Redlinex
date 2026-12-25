@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#120d10">
+  <meta name="description" content="Redline — личный дневник общей физической подготовки">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/main.css">
+  <title>Redline — Training Journal</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" data-nav="dashboard"><span class="brand-mark">R</span><span>REDLINE<small>TRAINING JOURNAL</small></span></a>
+      <nav class="nav">
+        <button class="nav-link active" data-nav="dashboard"><span>◈</span> Обзор</button>
+        <button class="nav-link" data-nav="workout"><span>↗</span> Тренировка</button>
+        <button class="nav-link" data-nav="journal"><span>▤</span> Дневник</button>
+        <button class="nav-link" data-nav="library"><span>▦</span> Упражнения</button>
+        <button class="nav-link" data-nav="settings"><span>⚙</span> Настройки</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sync-indicator"><i id="sync-dot"></i><span id="sync-label">Локальный режим</span></div>
+        <small>REDLINE v0.1 · BUILD 001</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-brand" data-nav="dashboard">REDLINE <span>／</span></button>
+        <div class="topbar-right"><span id="today-label"></span><button class="avatar" id="account-button" title="Аккаунт">R</button></div>
+      </header>
+
+      <section id="view-dashboard" class="view active">
+        <div class="page-heading"><div><p class="eyebrow">ТВОЯ СИСТЕМА ПОДГОТОВКИ</p><h1>Держи <em>ритм.</em></h1><p class="muted">Последовательность важнее идеального результата.</p></div><div class="heading-mark">RL<span> / 01</span></div></div>
+        <div id="onboarding-banner" class="panel onboarding hidden">
+          <div><p class="eyebrow">ПЕРВЫЙ ЗАПУСК</p><h2>Начнём с твоей отправной точки</h2><p class="muted">Заполни короткую анкету. Она нужна, чтобы выбирать подходящие варианты упражнений, а не проверять твой максимум.</p></div>
+          <button class="button primary" id="start-onboarding">Заполнить вводные данные <span>→</span></button>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-label">СЕРИЯ ПОСЕЩЕНИЙ</span><strong id="streak-value">0 <small>дней</small></strong><span class="stat-note" id="streak-note">Начни с комфортного ритма</span></article>
+          <article class="stat-card"><span class="stat-label">ТРЕНИРОВОК</span><strong id="sessions-value">0</strong><span class="stat-note">Завершено всего</span></article>
+          <article class="stat-card"><span class="stat-label">АКТИВНОСТЬ ЗА 7 ДНЕЙ</span><strong id="week-value">0 <small>/ 7</small></strong><span class="stat-note">Дни с отметкой активности</span></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel next-panel"><div class="panel-top"><span class="eyebrow">СЛЕДУЮЩИЙ ШАГ</span><span class="pill" id="plan-tag">ПЛАН</span></div><h2 id="next-title">Сначала познакомимся</h2><p class="muted" id="next-description">После вводной анкеты Redline предложит спокойный старт.</p><div class="next-meta" id="next-meta"></div><button class="button primary" id="main-action">Настроить профиль <span>→</span></button></article>
+          <article class="panel calendar-panel"><div class="panel-top"><span class="eyebrow">ТВОЙ РИТМ</span><span class="muted" id="month-label"></span></div><div class="weekdays"><span>ПН</span><span>ВТ</span><span>СР</span><span>ЧТ</span><span>ПТ</span><span>СБ</span><span>ВС</span></div><div id="calendar-grid" class="calendar-grid"></div><div class="legend"><span><i class="legend-done"></i> активность</span><span><i class="legend-missed"></i> пропуск</span></div></article>
+        </div>
+        <article class="panel note-panel"><span class="accent-line"></span><div><p class="eyebrow">ПРИНЦИП REDLINE</p><p>Не нужно тренироваться через боль или «отрабатывать» пропущенные дни. План подстраивается под тебя, а отдых — часть подготовки.</p></div></article>
+      </section>
+
+      <section id="view-workout" class="view">
+        <div class="page-heading"><div><p class="eyebrow">СЕССИЯ</p><h1>Время <em>работать.</em></h1><p class="muted">Спокойный темп, чистая техника, без гонки.</p></div></div>
+        <div id="workout-empty" class="panel empty-state"><div class="empty-symbol">↗</div><h2>Тренировка ещё не подготовлена</h2><p class="muted">Сначала заполни вводные данные или создай план на сегодня.</p><button class="button primary" id="prepare-workout">Подготовить тренировку</button></div>
+        <div id="workout-active" class="workout-layout hidden">
+          <div class="workout-main panel">
+            <div class="session-header"><span class="eyebrow" id="session-kind">FULL BODY</span><span class="pill" id="session-progress">1 / 5</span></div>
+            <div class="progress-track"><div id="session-progress-bar"></div></div>
+            <div class="exercise-heading"><div><p class="eyebrow" id="exercise-category">КОРПУС</p><h2 id="exercise-name">Упражнение</h2><p class="muted" id="exercise-dose"></p></div><span class="difficulty" id="exercise-level">НАЧАЛЬНЫЙ</span></div>
+            <div class="media-stage" id="media-stage"><div class="demo-placeholder"><span class="demo-orbit"></span><b>DEMO</b><small>Видеодемонстрация появится после добавления проверенного ролика</small></div></div>
+            <div class="exercise-instructions"><div><b>ТЕХНИКА</b><p id="exercise-cue"></p></div><div class="warning-box hidden" id="exercise-warning"><b>ОБРАТИ ВНИМАНИЕ</b><p id="warning-text"></p></div></div>
+            <div class="timer-box hidden" id="timer-box"><span class="eyebrow">ТАЙМЕР</span><strong id="timer-display">00:30</strong><div class="timer-controls"><button class="button secondary" id="timer-toggle">Старт</button><button class="button ghost" id="timer-reset">Сбросить</button></div></div>
+            <div class="set-controls" id="set-controls"><span class="eyebrow">ПОДХОДЫ</span><div id="sets-list"></div></div>
+            <div class="session-actions"><button class="button ghost" id="skip-exercise">Пропустить</button><button class="button primary" id="complete-exercise">Готово <span>→</span></button></div>
+          </div>
+          <aside class="panel session-side"><p class="eyebrow">ПЛАН СЕССИИ</p><div id="session-list" class="session-list"></div><div class="side-tip"><b>Помни</b><p>Если появляется боль, головокружение или необычный дискомфорт — остановись. Не нужно завершать план любой ценой.</p></div><button class="button danger-outline full" id="finish-session">Завершить тренировку</button></aside>
+        </div>
+      </section>
+
+      <section id="view-journal" class="view">
+        <div class="page-heading"><div><p class="eyebrow">ИСТОРИЯ</p><h1>Твой <em>дневник.</em></h1><p class="muted">Выполненное, сокращённое и пропущенное — всё остаётся в истории.</p></div><button class="button secondary" id="export-data">Экспорт JSON ↓</button></div>
+        <div class="panel"><div class="panel-top"><span class="eyebrow">ПОСЛЕДНИЕ ЗАПИСИ</span><span class="muted" id="journal-count">0 записей</span></div><div id="journal-list" class="journal-list"><p class="muted">Пока записей нет.</p></div></div>
+      </section>
+
+      <section id="view-library" class="view">
+        <div class="page-heading"><div><p class="eyebrow">БАЗА ДВИЖЕНИЙ</p><h1>Библиотека <em>упражнений.</em></h1><p class="muted">Домашние упражнения без турника и специального оборудования.</p></div></div>
+        <div class="library-tools"><input id="exercise-search" type="search" placeholder="Найти упражнение..."><select id="category-filter"><option value="all">Все категории</option><option value="upper">Верх тела</option><option value="lower">Ноги и ягодицы</option><option value="core">Корпус</option><option value="mobility">Подвижность / йога</option><option value="cardio">Выносливость</option></select></div>
+        <div id="exercise-library" class="exercise-grid"></div>
+      </section>
+
+      <section id="view-settings" class="view">
+        <div class="page-heading"><div><p class="eyebrow">ПРОФИЛЬ И ДАННЫЕ</p><h1>Настройки <em>системы.</em></h1><p class="muted">Управление профилем, синхронизацией и резервными копиями.</p></div></div>
+        <div class="settings-grid">
+          <article class="panel"><p class="eyebrow">ПРОФИЛЬ</p><div id="profile-summary" class="muted">Вводные данные ещё не заполнены.</div><button class="button secondary" id="edit-profile">Изменить вводные данные</button></article>
+          <article class="panel"><p class="eyebrow">ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ</p><p class="muted">Для синхронизации нужен бесплатный проект Supabase. Ключи добавляются в локальный конфигурационный файл; секретный service-role key здесь никогда не используется.</p><div id="cloud-status" class="cloud-status">Не настроена</div><button class="button secondary" id="login-button">Войти / создать аккаунт</button></article>
+          <article class="panel"><p class="eyebrow">РЕЗЕРВНАЯ КОПИЯ</p><p class="muted">Сохрани дневник в файл или восстанови данные из ранее созданной копии.</p><div class="button-row"><button class="button secondary" id="backup-button">Скачать копию</button><label class="button ghost file-button">Импортировать<input type="file" id="import-file" accept="application/json"></label></div></article>
+          <article class="panel"><p class="eyebrow">ПРИЛОЖЕНИЕ</p><p class="muted">Redline — личный проект общей физической подготовки. Версия 0.1. Данные в локальном режиме хранятся в этом браузере.</p><button class="button ghost" id="reset-data">Сбросить локальные данные</button></article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="onboarding-dialog" class="modal">
+    <form id="onboarding-form">
+      <div class="modal-head"><div><p class="eyebrow">НАСТРОЙКА ПРОФИЛЯ</p><h2>Точка старта</h2><p class="muted">Не тест на силу. Укажи только то, что уже знаешь. Не выполняй максимум ради анкеты.</p></div><button type="button" class="icon-button" data-close="onboarding-dialog">×</button></div>
+      <div class="form-grid">
+        <label>Опыт тренировок<select name="experience"><option value="beginner">Начинаю / небольшой опыт</option><option value="some">Иногда тренируюсь</option><option value="regular">Есть регулярная практика</option></select></label>
+        <label>Сколько дней удобно заниматься?<select name="days"><option value="2">2 дня в неделю</option><option value="3" selected>3 дня в неделю</option><option value="4">4 дня в неделю</option></select></label>
+        <label>Комфортные отжимания (если знаешь)<input name="pushups" type="number" min="0" max="50" placeholder="Не знаю — оставь пустым"></label>
+        <label>Комфортные приседания (если знаешь)<input name="squats" type="number" min="0" max="60" placeholder="Не знаю — оставь пустым"></label>
+        <label>Планка (секунды, если знаешь)<input name="plank" type="number" min="0" max="120" placeholder="Не знаю — оставь пустым"></label>
+        <label>Оборудование<select name="equipment"><option value="none">Ничего, только пол / стена</option><option value="mat">Коврик</option><option value="bands">Коврик и лёгкая резинка</option></select></label>
+        <label class="full-span">Что важно учесть?<textarea name="notes" rows="3" placeholder="Например: мало места, не могу делать прыжки, хочу больше подвижности..."></textarea></label>
+      </div>
+      <div class="modal-actions"><button type="button" class="button ghost" data-close="onboarding-dialog">Позже</button><button class="button primary" type="submit">Сохранить профиль →</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="login-dialog" class="modal">
+    <form id="login-form">
+      <div class="modal-head"><div><p class="eyebrow">RE﻿DLINE CLOUD</p><h2>Синхронизация</h2><p class="muted">Создай аккаунт или войди, чтобы переносить дневник между устройствами.</p></div><button type="button" class="icon-button" data-close="login-dialog">×</button></div>
+      <label>Email<input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
+      <label>Пароль<input type="password" name="password" required minlength="8" autocomplete="current-password" placeholder="Минимум 8 символов"></label>
+      <p class="muted small">Сначала настрой Supabase по инструкции в README и укажи URL и anon key в js/config.js.</p>
+      <div class="modal-actions"><button type="button" class="button ghost" data-close="login-dialog">Отмена</button><button class="button secondary" type="button" id="register-button">Создать аккаунт</button><button class="button primary" type="submit">Войти</button></div>
+      <p id="auth-message" class="form-message"></p>
+    </form>
+  </dialog>
+
+  <dialog id="exercise-dialog" class="modal"><div id="exercise-detail"></div><div class="modal-actions"><button class="button secondary" data-close="exercise-dialog">Закрыть</button></div></dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
